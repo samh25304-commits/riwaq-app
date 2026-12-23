@@ -6,54 +6,65 @@ export async function handler(event) {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      return { statusCode: 500, body: JSON.stringify({ error: "Missing GEMINI_API_KEY" }) };
+      return { statusCode: 500, body: JSON.stringify({ error: "GEMINI_API_KEY غير مضبوط." }) };
     }
 
-    const { messages = [], systemPrompt = "" } = JSON.parse(event.body || "{}");
+    const body = JSON.parse(event.body || "{}");
+    const systemPrompt =
+      (body.systemPrompt || "").trim() ||
+      "أنت مساعد رواق لدعم تمريض الصحة النفسية. أجب بلغة هادئة، واضحة، ومختصرة بالعربية.";
 
-    const contents = messages.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: String(m.content || "") }],
-    }));
+    let contents = [];
+    if (Array.isArray(body.messages) && body.messages.length > 0) {
+      contents = body.messages
+        .filter((m) => m && typeof m.content === "string" && m.content.trim())
+        .map((m) => ({
+          role: m.role === "assistant" || m.role === "model" ? "model" : "user",
+          parts: [{ text: m.content.trim() }]
+        }));
+    } else if (typeof body.message === "string" && body.message.trim()) {
+      contents = [{ role: "user", parts: [{ text: body.message.trim() }] }];
+    }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: systemPrompt
-            ? { parts: [{ text: systemPrompt }] }
-            : undefined,
-          contents,
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 1024,
-          },
-        }),
-      }
-    );
+    if (contents.length === 0) {
+      return { statusCode: 400, body: JSON.stringify({ error: "الرسالة فارغة." }) };
+    }
+
+    const model = "gemini-3.5-flash-lite";
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents
+      })
+    });
 
     const data = await response.json();
     if (!response.ok) {
       return {
         statusCode: response.status,
-        body: JSON.stringify({ error: data?.error?.message || "Gemini API error" }),
+        body: JSON.stringify({ error: data?.error?.message || "فشل الاتصال بـ Gemini." })
       };
     }
 
     const reply =
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "";
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || "")
+        .join("")
+        .trim() || "لم يصل رد واضح.";
 
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reply }),
+      body: JSON.stringify({ reply })
     };
   } catch (err) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: err.message || "Server error" }),
+      body: JSON.stringify({ error: err?.message || "خطأ داخلي في الخادم." })
     };
   }
 }
