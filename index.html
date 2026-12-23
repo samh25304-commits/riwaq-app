@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رواق — تمريض الصحة النفسية</title>
+  <title>رواق — خذ راحتك واحكيلي</title>
   <style>
     :root {
-      --bg: #0b141a;
-      --panel: #111b21;
-      --card: #18262f;
-      --bot-bubble: #202c33;
-      --user-bubble: #005c4b;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
-      --text: #e9edef;
-      --muted: #93a6b1;
-      --border: rgba(255, 255, 255, 0.09);
-      --danger: #fb7185;
+      --bg: #17141d;
+      --panel: #1c1824;
+      --card: #241f2f;
+      --bubble-bot: #292434;
+      --bubble-user: #352e45;
+      --purple-soft: #c9b6e4;
+      --purple-dim: rgba(201, 182, 228, 0.16);
+      --cream: #f2dfb3;
+      --warn-bg: #3b2d29;
+      --warn-border: rgba(242, 223, 179, 0.22);
+      --text: #efeaf6;
+      --muted: #b3a8c4;
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #152834 0%, var(--bg) 68%);
+      background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
@@ -30,663 +32,501 @@
     }
     .app {
       width: 100%;
-      max-width: 540px;
+      max-width: 520px;
       min-height: 100dvh;
+      background: var(--panel);
       display: flex;
       flex-direction: column;
-      background: var(--panel);
       border-inline: 1px solid var(--border);
     }
 
-    /* Header */
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 13px;
-      background: #15232b;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .avatar-ring {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(253, 230, 138, 0.18));
-      border: 1.5px solid rgba(253, 230, 138, 0.55);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .brand h1 { margin: 0; font-size: 1rem; }
-    .brand p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .pill-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.74rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pill-btn.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
     /* Waiting / Check-in Screen */
-    .waiting-screen {
+    .checkin {
       flex: 1;
-      padding: 16px;
+      padding: 20px 18px 26px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 16px;
       overflow-y: auto;
     }
-    .waiting-hero {
-      background: linear-gradient(160deg, #1b2f3b 0%, #132028 100%);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px 16px;
+    .hero {
       text-align: center;
+      padding: 10px 0 4px;
     }
-    .hero-avatar {
-      width: 86px;
-      height: 86px;
+    .hero-moon {
+      width: 112px;
+      height: 112px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(253, 230, 138, 0.25), rgba(56, 189, 248, 0.14));
-      border: 2px solid rgba(253, 230, 138, 0.65);
+      background: #2b2438;
+      border: 2px solid rgba(201, 182, 228, 0.25);
       display: grid;
       place-items: center;
-      animation: floatMoon 3.6s ease-in-out infinite;
     }
-    @keyframes floatMoon {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-    .waiting-hero h2 { margin: 0 0 5px; font-size: 1.08rem; }
-    .waiting-hero p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 10px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.76rem;
-    }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .hero h1 { margin: 0; font-size: 1.7rem; font-weight: 700; }
+    .hero p { margin: 6px 0 0; color: var(--muted); font-size: 1rem; }
 
-    .q-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 13px;
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      border-right: 3px solid var(--purple-soft);
+      padding-right: 10px;
+      margin-top: 2px;
     }
-    .q-head {
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .slider-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 9px;
-      font-size: 0.89rem;
-      font-weight: 600;
+      font-size: 0.96rem;
     }
-    .q-badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.79rem;
-      flex-shrink: 0;
+    .slider-val {
+      color: var(--purple-soft);
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
     }
-    .scale-row {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
-    }
-    .num-btn {
-      height: 33px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bot-bubble);
-      color: var(--text);
-      font-size: 0.8rem;
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--purple-soft);
       cursor: pointer;
     }
-    .num-btn.active {
-      background: var(--accent);
-      color: #06131a;
-      border-color: var(--accent);
-      font-weight: 700;
+    .focus-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
-      background: var(--bot-bubble);
-      color: var(--text);
+      background: var(--card);
+      color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      padding: 6px 12px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
     .chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--purple-dim);
+      color: var(--purple-soft);
+      border-color: var(--purple-soft);
       font-weight: 600;
     }
-    .primary-btn {
-      background: var(--accent);
-      color: #06131a;
+    .disclaimer {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #eadfd9;
+    }
+    .start-btn {
+      width: 100%;
       border: 0;
-      border-radius: 15px;
-      padding: 13px;
-      font-size: 0.96rem;
+      border-radius: 22px;
+      padding: 15px;
+      background: var(--purple-soft);
+      color: #191422;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Chat Screen (WhatsApp / IG DM feel) */
-    .chat-screen {
+    /* Chat Screen */
+    .chat {
       display: none;
       flex-direction: column;
       flex: 1;
       min-height: 0;
     }
-    .mode-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: #131f27;
+    .topbar {
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #1a1522;
     }
-    .seg {
-      display: inline-flex;
-      background: var(--bot-bubble);
-      border-radius: 999px;
-      padding: 2px;
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .mini-btn, .mini-select {
+      background: var(--card);
+      color: var(--text);
       border: 1px solid var(--border);
-    }
-    .seg button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      padding: 6px 12px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
-    .seg button.active {
-      background: var(--accent);
-      color: #06131a;
-      font-weight: 700;
+    .mini-btn.active {
+      background: var(--purple-dim);
+      border-color: var(--purple-soft);
+      color: var(--purple-soft);
+    }
+
+    .breath-box {
+      display: none;
+      margin: 10px 14px 0;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--purple-dim);
+      border: 1px solid rgba(201, 182, 228, 0.35);
+      font-size: 0.88rem;
+      color: var(--text);
+      text-align: center;
     }
 
     .messages {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 12px;
+      padding: 16px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.05), transparent 40%),
-        var(--bg);
+      gap: 12px;
     }
-    .msg-row {
+    .msg {
       display: flex;
-      align-items: flex-end;
-      gap: 8px;
+      align-items: flex-start;
+      gap: 9px;
     }
-    .msg-row.user { justify-content: flex-end; }
+    .msg.user { justify-content: flex-start; }
+    .msg.bot { justify-content: flex-end; }
     .msg-avatar {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: var(--accent-soft);
-      border: 1px solid rgba(253, 230, 138, 0.45);
+      background: #2b2438;
+      border: 1px solid rgba(201, 182, 228, 0.25);
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
-    .bubble-wrap { max-width: 80%; display: flex; flex-direction: column; gap: 3px; }
+    .bubble-wrap { max-width: 78%; display: flex; flex-direction: column; gap: 4px; }
     .bubble {
-      padding: 10px 13px;
+      padding: 11px 15px;
       border-radius: 18px;
-      font-size: 0.91rem;
-      line-height: 1.58;
+      font-size: 0.96rem;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .msg-row.bot .bubble {
-      background: var(--bot-bubble);
-      border-bottom-right-radius: 5px;
-    }
-    .msg-row.user .bubble {
-      background: var(--user-bubble);
-      border-bottom-left-radius: 5px;
-    }
-    .meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.69rem;
-      color: var(--muted);
-      padding-inline: 4px;
-    }
-    .msg-row.user .meta { justify-content: flex-end; }
-    .speak-btn {
+    .msg.bot .bubble { background: var(--bubble-bot); }
+    .msg.user .bubble { background: var(--bubble-user); }
+    .speak-link {
+      align-self: flex-end;
       background: transparent;
       border: 0;
-      color: var(--accent);
-      font-size: 0.72rem;
+      color: var(--muted);
+      font-size: 0.74rem;
       cursor: pointer;
-      padding: 0;
+      padding: 0 4px;
     }
 
+    .composer-wrap {
+      padding: 10px 12px 14px;
+      background: #1a1522;
+      border-top: 1px solid var(--border);
+    }
     .composer {
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 11px;
-      background: #15232b;
-      border-top: 1px solid var(--border);
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 6px 8px 6px 14px;
     }
     .composer input {
       flex: 1;
-      background: var(--bot-bubble);
+      background: transparent;
+      border: 0;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 10px 14px;
-      font-size: 0.91rem;
+      font-size: 0.96rem;
       outline: none;
     }
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bot-bubble);
-      color: var(--text);
-      font-size: 1rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .icon-btn.recording {
-      background: rgba(251, 113, 133, 0.2);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-    .send-btn {
-      width: 42px;
-      height: 42px;
+    .mic-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 0;
-      background: var(--accent);
-      color: #06131a;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .hint {
-      text-align: center;
-      font-size: 0.72rem;
+      background: transparent;
       color: var(--muted);
-      padding: 0 12px 8px;
-      background: #15232b;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .mic-btn.rec { color: #fca5a5; background: rgba(248, 113, 113, 0.16); }
+    .send-btn {
+      border: 0;
+      border-radius: 20px;
+      padding: 10px 18px;
+      background: var(--purple-soft);
+      color: #191422;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <div class="brand">
-        <div class="avatar-ring" id="headerAvatar"></div>
-        <div>
-          <h1>رواق</h1>
-          <p id="headerStatus">بانتظار التقييم الأولي • تمريض الصحة النفسية</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="pill-btn" id="editAnswersBtn" type="button" style="display:none;">تعديل الأجوبة</button>
-      </div>
-    </header>
-
-    <!-- قائمة الانتظار والأسئلة الخمسة -->
-    <section class="waiting-screen" id="waitingScreen">
-      <div class="waiting-hero">
-        <div class="hero-avatar" id="heroAvatar"></div>
-        <h2>أهلاً بك في رواق</h2>
-        <p>قائمة انتظار هادئة قبل الشات؛ جاوب على 5 أسئلة حتى أحفظ حالتك وأتعامل معك بناءً عليها.</p>
-        <div class="status-badge"><span class="dot"></span><span id="savedStateText">جاهز لبدء التقييم</span></div>
+    <!-- شاشة التقييم الأولي -->
+    <section class="checkin" id="checkinScreen">
+      <div class="hero">
+        <div class="hero-moon" id="heroMoon"></div>
+        <h1>رواق</h1>
+        <p>خذ راحتك واحكيلي.</p>
       </div>
 
-      <div class="q-card">
-        <div class="q-head"><span>1. كيف يومك من 10؟</span><span class="q-badge" id="val-day">5/10</span></div>
-        <div class="scale-row" id="scale-day"></div>
+      <div class="section-title">قبل ما نبلش، خليني أعرف عنك شوي</div>
+
+      <div class="slider-item">
+        <div class="slider-head"><span>قديش متوتر هلأ؟</span><span class="slider-val" id="v-stress">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="s-stress" />
       </div>
 
-      <div class="q-card">
-        <div class="q-head"><span>2. كم مستوى توترك الآن من 10؟</span><span class="q-badge" id="val-stress">5/10</span></div>
-        <div class="scale-row" id="scale-stress"></div>
+      <div class="slider-item">
+        <div class="slider-head"><span>كيف مزاجك اليوم؟ (10 = ممتاز)</span><span class="slider-val" id="v-mood">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="s-mood" />
       </div>
 
-      <div class="q-card">
-        <div class="q-head"><span>3. كيف جودة نومك آخر ليلة من 10؟</span><span class="q-badge" id="val-sleep">6/10</span></div>
-        <div class="scale-row" id="scale-sleep"></div>
+      <div class="slider-item">
+        <div class="slider-head"><span>كيف كان نومك؟ (10 = ممتاز)</span><span class="slider-val" id="v-sleep">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="s-sleep" />
       </div>
 
-      <div class="q-card">
-        <div class="q-head"><span>4. كم طاقتك اليوم من 10؟</span><span class="q-badge" id="val-energy">5/10</span></div>
-        <div class="scale-row" id="scale-energy"></div>
+      <div class="slider-item">
+        <div class="slider-head"><span>قديش طاقتك؟</span><span class="slider-val" id="v-energy">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="s-energy" />
       </div>
 
-      <div class="q-card">
-        <div class="q-head"><span>5. ما أكثر شيء يثقل عليك اليوم؟</span></div>
-        <div class="chips" id="focusChips">
-          <button class="chip active" type="button">ضغط الدراسة والتدريب</button>
-          <button class="chip" type="button">قلق وأفكار متكررة</button>
-          <button class="chip" type="button">إرهاق واستنزاف نفسي</button>
-          <button class="chip" type="button">أرق واضطراب نوم</button>
-          <button class="chip" type="button">موقف مع مريض أو زميل</button>
-        </div>
+      <div class="slider-item">
+        <div class="slider-head"><span>قديش حاسس بالضغط من الدراسة أو الشغل؟</span><span class="slider-val" id="v-pressure">5</span></div>
+        <input type="range" min="1" max="10" value="5" id="s-pressure" />
       </div>
 
-      <button class="primary-btn" id="enterChatBtn" type="button">حفظ الأجوبة والدخول للشات</button>
+      <div class="focus-row" id="focusRow">
+        <button class="chip active" type="button">دراسة وتدريب</button>
+        <button class="chip" type="button">قلق وتفكير</button>
+        <button class="chip" type="button">إرهاق</button>
+        <button class="chip" type="button">نوم</button>
+      </div>
+
+      <div class="disclaimer">
+        دعم أولي بالذكاء الاصطناعي، مش معالج نفسي ولا بديل عنه. بحالة الخطر اتصل بالطوارئ أو احكي فوراً مع شخص بتثق فيه. لا تكتب معلومات تعريفية.
+      </div>
+
+      <button class="start-btn" id="startBtn" type="button">ابدأ المحادثة</button>
     </section>
 
     <!-- شاشة الشات -->
-    <section class="chat-screen" id="chatScreen">
-      <div class="mode-bar">
-        <span id="contextPill">محفوظة: يوم 5/10 • توتر 5/10</span>
-        <div class="seg" role="group" aria-label="وضع رد البوت">
-          <button type="button" id="modeTextBtn" class="active">كتابة</button>
-          <button type="button" id="modeVoiceBtn">فويس + كتابة</button>
+    <section class="chat" id="chatScreen">
+      <div class="topbar">
+        <div class="topbar-row">
+          <button class="mini-btn" id="newChatBtn" type="button">محادثة جديدة</button>
+          <button class="mini-btn" id="breathBtn" type="button">تنفّس</button>
+          <button class="mini-btn" id="editCheckinBtn" type="button">تعديل التقييم</button>
+        </div>
+        <div class="topbar-row">
+          <select class="mini-select" id="voiceModeSelect" aria-label="وضع الرد">
+            <option value="text">كتابة فقط</option>
+            <option value="voice">صوت + كتابة</option>
+          </select>
+          <button class="mini-btn" id="testVoiceBtn" type="button">جرّب الصوت</button>
         </div>
       </div>
 
+      <div class="breath-box" id="breathBox">شهيق 4 ثواني… حبس 4 ثواني… زفير 6 ثواني. خذ نفس كمان مرة.</div>
       <div class="messages" id="messages"></div>
 
-      <form class="composer" id="chatForm">
-        <button class="icon-btn" id="micBtn" type="button" title="تسجيل فويس">🎙️</button>
-        <input id="chatInput" type="text" placeholder="اكتب رسالتك أو سجّل فويس..." autocomplete="off" />
-        <button class="send-btn" type="submit">➤</button>
-      </form>
-      <div class="hint" id="voiceHint">اضغط 🎙️ للتحدث وتحويل صوتك لنص، واختر فوق إذا بدك رواق يرد بصوت.</div>
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <input id="chatInput" type="text" placeholder="اكتب أو احكي..." autocomplete="off" />
+          <button class="mic-btn" id="micBtn" type="button" title="تسجيل صوت">🎤</button>
+          <button class="send-btn" type="submit">إرسال</button>
+        </form>
+      </div>
     </section>
   </div>
 
   <script>
-    const STORAGE_KEY = 'riwaq_checkin_v1';
-    const defaultAnswers = { day: 5, stress: 5, sleep: 6, energy: 5, focus: 'ضغط الدراسة والتدريب' };
+    const KEY = 'riwaq_v2_state';
+    const defaults = { stress: 5, mood: 5, sleep: 5, energy: 5, pressure: 5, focus: 'دراسة وتدريب' };
+    let state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    let history = [];
+    let replyMode = 'text';
 
-    function loadAnswers() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...defaultAnswers };
-        return { ...defaultAnswers, ...JSON.parse(raw) };
-      } catch {
-        return { ...defaultAnswers };
-      }
-    }
-
-    let answers = loadAnswers();
-    let replyMode = 'text'; // 'text' | 'voice'
-    const history = [];
-
-    function moonAvatarSvg(size = 30) {
+    function moonSvg(size = 24) {
       return `
-        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M45 9.5C31.5 11.4 22 22.7 22 36.2C22 44.9 26.3 52.6 33 57.2C19.2 56.5 8.2 45 8.2 31C8.2 16.5 20 4.8 34.5 4.8C38.3 4.8 41.9 5.6 45 9.5Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2.3" stroke-linejoin="round"/>
-          <circle cx="20.2" cy="27.5" r="2.3" fill="#0f172a"/>
-          <circle cx="28.4" cy="29.6" r="2.3" fill="#0f172a"/>
-          <path d="M21 36C23.7 38.8 27.2 39 30 37" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
-          <circle cx="17.2" cy="32.8" r="2.5" fill="#fb7185" fill-opacity="0.48"/>
-          <circle cx="32.4" cy="34.8" r="2.5" fill="#fb7185" fill-opacity="0.48"/>
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path d="M68 16C48 20 35 37 35 56C35 70 43 82 55 88C34 88 16 71 16 50C16 29 33 12 54 12C59 12 64 13.5 68 16Z" fill="#f2dfb3"/>
+          <circle cx="67" cy="34" r="5.5" fill="#c9b6e4"/>
+          <path d="M35 51C39 55 44 55 48 51" stroke="#3b2f45" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M47 55C51 59 56 59 60 55" stroke="#3b2f45" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M42 66C47 71 54 71 59 66" stroke="#3b2f45" stroke-width="3.6" stroke-linecap="round"/>
         </svg>
       `;
     }
+    document.getElementById('heroMoon').innerHTML = moonSvg(76);
 
-    document.getElementById('headerAvatar').innerHTML = moonAvatarSvg(30);
-    document.getElementById('heroAvatar').innerHTML = moonAvatarSvg(60);
-
-    function syncCheckinUI() {
-      ['day', 'stress', 'sleep', 'energy'].forEach((key) => {
-        const container = document.getElementById(`scale-${key}`);
-        document.getElementById(`val-${key}`).textContent = `${answers[key]}/10`;
-        container.innerHTML = '';
-        for (let i = 1; i <= 10; i++) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'num-btn' + (i === answers[key] ? ' active' : '');
-          btn.textContent = i;
-          btn.addEventListener('click', () => {
-            answers[key] = i;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
-            syncCheckinUI();
-          });
-          container.appendChild(btn);
-        }
+    ['stress', 'mood', 'sleep', 'energy', 'pressure'].forEach((k) => {
+      const inp = document.getElementById(`s-${k}`);
+      const val = document.getElementById(`v-${k}`);
+      inp.value = state[k];
+      val.textContent = state[k];
+      inp.addEventListener('input', () => {
+        state[k] = Number(inp.value);
+        val.textContent = state[k];
+        localStorage.setItem(KEY, JSON.stringify(state));
       });
+    });
 
-      document.querySelectorAll('#focusChips .chip').forEach((chip) => {
-        const active = chip.textContent.trim() === answers.focus;
-        chip.classList.toggle('active', active);
-        chip.onclick = () => {
-          answers.focus = chip.textContent.trim();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
-          syncCheckinUI();
-        };
+    document.querySelectorAll('#focusRow .chip').forEach((chip) => {
+      chip.classList.toggle('active', chip.textContent.trim() === state.focus);
+      chip.addEventListener('click', () => {
+        state.focus = chip.textContent.trim();
+        localStorage.setItem(KEY, JSON.stringify(state));
+        document.querySelectorAll('#focusRow .chip').forEach((c) => c.classList.toggle('active', c === chip));
       });
+    });
 
-      document.getElementById('savedStateText').textContent =
-        `آخر حفظ: يوم ${answers.day}/10 • توتر ${answers.stress}/10`;
-      document.getElementById('contextPill').textContent =
-        `محفوظة: يوم ${answers.day}/10 • توتر ${answers.stress}/10 • ${answers.focus}`;
-    }
-    syncCheckinUI();
-
-    function timeNow() {
-      return new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function speakText(text) {
+    function speak(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'ar-SA';
-      utter.rate = 0.98;
-      window.speechSynthesis.speak(utter);
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-JO';
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
     }
 
-    function appendMessage(role, text) {
-      const messagesEl = document.getElementById('messages');
+    function addMsg(role, text) {
+      const box = document.getElementById('messages');
       const row = document.createElement('div');
-      row.className = `msg-row ${role}`;
-
-      if (role === 'bot') {
-        const av = document.createElement('div');
-        av.className = 'msg-avatar';
-        av.innerHTML = moonAvatarSvg(22);
-        row.appendChild(av);
-      }
+      row.className = `msg ${role}`;
 
       const wrap = document.createElement('div');
       wrap.className = 'bubble-wrap';
-
       const bubble = document.createElement('div');
       bubble.className = 'bubble';
       bubble.textContent = text;
       wrap.appendChild(bubble);
 
-      const meta = document.createElement('div');
-      meta.className = 'meta';
-      const timeSpan = document.createElement('span');
-      timeSpan.textContent = role === 'user' ? `${timeNow()} ✓✓` : timeNow();
-      meta.appendChild(timeSpan);
-
       if (role === 'bot') {
-        const speakBtn = document.createElement('button');
-        speakBtn.type = 'button';
-        speakBtn.className = 'speak-btn';
-        speakBtn.textContent = '🔊 استمع';
-        speakBtn.addEventListener('click', () => speakText(bubble.textContent));
-        meta.appendChild(speakBtn);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'speak-link';
+        btn.textContent = 'استمع';
+        btn.onclick = () => speak(bubble.textContent);
+        wrap.appendChild(btn);
       }
 
-      wrap.appendChild(meta);
       row.appendChild(wrap);
-      messagesEl.appendChild(row);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (role === 'bot') {
+        const av = document.createElement('div');
+        av.className = 'msg-avatar';
+        av.innerHTML = moonSvg(24);
+        row.appendChild(av);
+      }
+
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
       return bubble;
     }
 
-    function buildSystemPrompt() {
-      return `أنت "رواق"، رفيق هلالي لطيف وهادئ لدعم طلاب وممارسي تمريض الصحة النفسية.
-إجابات المستخدم المحفوظة من التقييم الأولي:
-- تقييم اليوم: ${answers.day}/10
-- التوتر: ${answers.stress}/10
-- جودة النوم: ${answers.sleep}/10
-- الطاقة: ${answers.energy}/10
-- المحور الأثقل: ${answers.focus}
-تعامل معه بناءً على هذه الأرقام بوضوح وهدوء واختصار، دون محاضرات مطولة.`;
+    function buildPrompt() {
+      return `أنت "رواق"، رفيق هلالي هادئ لتمريض الصحة النفسية.
+حالة المستخدم المحفوظة: توتر ${state.stress}/10، مزاج ${state.mood}/10، نوم ${state.sleep}/10، طاقة ${state.energy}/10، ضغط ${state.pressure}/10، المحور: ${state.focus}.
+قواعد الرد الصارمة:
+- اجعل ردك قصيراً وخفيفاً (1 إلى 3 جمل قصيرة فقط، وبنفس طول رسالة المستخدم أو أقصر).
+- لا تكتب فقرات طويلة أو قوائم مطولة أو محاضرات.
+- لهجة دافئة وبسيطة ومباشرة.`;
     }
 
-    async function sendMessage(text, { silentUserBubble = false } = {}) {
-      const clean = (text || '').trim();
-      if (!clean) return;
-
-      history.push({ role: 'user', content: clean });
-      if (!silentUserBubble) appendMessage('user', clean);
-
-      const botBubble = appendMessage('bot', 'رواق يكتب...');
-
+    async function askBot(userText) {
+      history.push({ role: 'user', content: userText });
+      const bubble = addMsg('bot', '…');
       try {
         const res = await fetch('/.netlify/functions/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: history, systemPrompt: buildSystemPrompt() })
+          body: JSON.stringify({ messages: history, systemPrompt: buildPrompt() })
         });
         const data = await res.json();
-        const reply = data.reply || data.error || 'تعذر الحصول على رد.';
-        botBubble.textContent = reply;
+        const reply = (data.reply || data.error || 'في ضغط على الخدمة، جرّب بعد شوي.').trim();
+        bubble.textContent = reply;
         history.push({ role: 'assistant', content: reply });
-        if (replyMode === 'voice' && data.reply) speakText(reply);
+        if (replyMode === 'voice' && data.reply) speak(reply);
       } catch {
-        botBubble.textContent = 'حدث خطأ في الاتصال بالخادم.';
+        bubble.textContent = 'في ضغط على الخدمة، جرّب بعد شوي.';
       }
     }
 
-    const waitingScreen = document.getElementById('waitingScreen');
-    const chatScreen = document.getElementById('chatScreen');
-    const editAnswersBtn = document.getElementById('editAnswersBtn');
-
-    function openChatWithSavedAnswers(isFreshStart) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
-      syncCheckinUI();
-      waitingScreen.style.display = 'none';
-      chatScreen.style.display = 'flex';
-      editAnswersBtn.style.display = 'inline-block';
-      document.getElementById('headerStatus').textContent = 'متصل • رفيقك الهلالي للصحة النفسية';
-
-      if (isFreshStart || history.length === 0) {
-        document.getElementById('messages').innerHTML = '';
-        history.length = 0;
-        const summary = `تقييمي المحفوظ: اليوم ${answers.day}/10، التوتر ${answers.stress}/10، النوم ${answers.sleep}/10، الطاقة ${answers.energy}/10، وأكثر ما يثقل عليّ: ${answers.focus}.`;
-        sendMessage(summary, { silentUserBubble: false });
-      }
+    function startChat() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      document.getElementById('checkinScreen').style.display = 'none';
+      document.getElementById('chatScreen').style.display = 'flex';
+      document.getElementById('messages').innerHTML = '';
+      history = [];
+      addMsg('bot', 'أهلاً، أنا رواق. كيف كان يومك؟');
+      askBot(`تقييمي: توتر ${state.stress}/10، مزاج ${state.mood}/10، نوم ${state.sleep}/10، طاقة ${state.energy}/10، ضغط ${state.pressure}/10، أكثر شيء شاغلني: ${state.focus}. رحّب فيني بجملة قصيرة جداً.`);
     }
 
-    document.getElementById('enterChatBtn').addEventListener('click', () => openChatWithSavedAnswers(true));
-
-    editAnswersBtn.addEventListener('click', () => {
+    document.getElementById('startBtn').addEventListener('click', startChat);
+    document.getElementById('newChatBtn').addEventListener('click', startChat);
+    document.getElementById('editCheckinBtn').addEventListener('click', () => {
       window.speechSynthesis?.cancel();
-      chatScreen.style.display = 'none';
-      waitingScreen.style.display = 'flex';
-      editAnswersBtn.style.display = 'none';
-      document.getElementById('headerStatus').textContent = 'تعديل التقييم الأولي';
+      document.getElementById('chatScreen').style.display = 'none';
+      document.getElementById('checkinScreen').style.display = 'flex';
     });
 
-    const modeTextBtn = document.getElementById('modeTextBtn');
-    const modeVoiceBtn = document.getElementById('modeVoiceBtn');
-    modeTextBtn.addEventListener('click', () => {
-      replyMode = 'text';
-      modeTextBtn.classList.add('active');
-      modeVoiceBtn.classList.remove('active');
-      window.speechSynthesis?.cancel();
+    document.getElementById('breathBtn').addEventListener('click', (e) => {
+      const box = document.getElementById('breathBox');
+      const open = box.style.display === 'block';
+      box.style.display = open ? 'none' : 'block';
+      e.target.classList.toggle('active', !open);
     });
-    modeVoiceBtn.addEventListener('click', () => {
-      replyMode = 'voice';
-      modeVoiceBtn.classList.add('active');
-      modeTextBtn.classList.remove('active');
+
+    document.getElementById('voiceModeSelect').addEventListener('change', (e) => {
+      replyMode = e.target.value;
+      if (replyMode !== 'voice') window.speechSynthesis?.cancel();
     });
+    document.getElementById('testVoiceBtn').addEventListener('click', () => speak('أهلاً، أنا رواق. خذ راحتك.'));
 
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const val = input.value.trim();
-      if (!val) return;
-      input.value = '';
-      sendMessage(val);
+      const inp = document.getElementById('chatInput');
+      const t = inp.value.trim();
+      if (!t) return;
+      inp.value = '';
+      addMsg('user', t);
+      askBot(t);
     });
 
-    // Voice recording (Speech-to-Text)
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const micBtn = document.getElementById('micBtn');
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isRecording = false;
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = 'ar-SA';
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        isRecording = true;
-        micBtn.classList.add('recording');
-        document.getElementById('voiceHint').textContent = 'جاري الاستماع... تحدث الآن ثم اضغط إرسال.';
+    if (SR) {
+      const rec = new SR();
+      rec.lang = 'ar-JO';
+      let active = false;
+      rec.onstart = () => { active = true; micBtn.classList.add('rec'); };
+      rec.onresult = (ev) => {
+        const inp = document.getElementById('chatInput');
+        inp.value = (inp.value + ' ' + (ev.results[0]?.[0]?.transcript || '')).trim();
       };
-      recognition.onresult = (event) => {
-        const transcript = event.results[0]?.[0]?.transcript || '';
-        const input = document.getElementById('chatInput');
-        input.value = (input.value + ' ' + transcript).trim();
-      };
-      recognition.onend = () => {
-        isRecording = false;
-        micBtn.classList.remove('recording');
-        document.getElementById('voiceHint').textContent = 'تم تحويل الفويس لنص — راجعه أو اضغط ➤ للإرسال.';
-      };
-      recognition.onerror = () => {
-        isRecording = false;
-        micBtn.classList.remove('recording');
-        document.getElementById('voiceHint').textContent = 'تعذر تسجيل الصوت؛ تأكد من صلاحية المايك أو اكتب نصاً.';
-      };
+      rec.onend = () => { active = false; micBtn.classList.remove('rec'); };
+      rec.onerror = () => { active = false; micBtn.classList.remove('rec'); };
+      micBtn.addEventListener('click', () => (active ? rec.stop() : rec.start()));
     }
-
-    micBtn.addEventListener('click', () => {
-      if (!recognition) {
-        document.getElementById('voiceHint').textContent = 'متصفحك لا يدعم تسجيل الفويس المباشر؛ يمكنك الكتابة مباشرة.';
-        return;
-      }
-      if (isRecording) recognition.stop();
-      else recognition.start();
-    });
   </script>
 </body>
 </html>
