@@ -40,7 +40,7 @@
       border-inline: 1px solid var(--border);
     }
 
-    /* Waiting / Check-in Screen */
+    /* شاشة التقييم الأولي */
     .checkin {
       flex: 1;
       padding: 20px 18px 26px;
@@ -53,15 +53,16 @@
       text-align: center;
       padding: 10px 0 4px;
     }
-    .hero-moon {
-      width: 112px;
-      height: 112px;
+    .hero-star {
+      width: 118px;
+      height: 118px;
       margin: 0 auto 10px;
       border-radius: 50%;
       background: #2b2438;
-      border: 2px solid rgba(201, 182, 228, 0.25);
+      border: 2px solid rgba(201, 182, 228, 0.28);
       display: grid;
       place-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
     .hero h1 { margin: 0; font-size: 1.7rem; font-weight: 700; }
     .hero p { margin: 6px 0 0; color: var(--muted); font-size: 1rem; }
@@ -139,7 +140,7 @@
       cursor: pointer;
     }
 
-    /* Chat Screen */
+    /* شاشة الشات */
     .chat {
       display: none;
       flex-direction: column;
@@ -203,8 +204,8 @@
     .msg.user { justify-content: flex-start; }
     .msg.bot { justify-content: flex-end; }
     .msg-avatar {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: #2b2438;
       border: 1px solid rgba(201, 182, 228, 0.25);
@@ -228,7 +229,7 @@
       background: transparent;
       border: 0;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       cursor: pointer;
       padding: 0 4px;
     }
@@ -283,7 +284,7 @@
     <!-- شاشة التقييم الأولي -->
     <section class="checkin" id="checkinScreen">
       <div class="hero">
-        <div class="hero-moon" id="heroMoon"></div>
+        <div class="hero-star" id="heroStar"></div>
         <h1>رواق</h1>
         <p>خذ راحتك واحكيلي.</p>
       </div>
@@ -360,24 +361,36 @@
   </div>
 
   <script>
-    const KEY = 'riwaq_v2_state';
+    const KEY = 'riwaq_v3_state';
     const defaults = { stress: 5, mood: 5, sleep: 5, energy: 5, pressure: 5, focus: 'دراسة وتدريب' };
     let state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
     let history = [];
     let replyMode = 'text';
 
-    function moonSvg(size = 24) {
+    // شخصية النجمة الخماسية اللطيفة بألوان رواق
+    function starSvg(size = 26) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <path d="M68 16C48 20 35 37 35 56C35 70 43 82 55 88C34 88 16 71 16 50C16 29 33 12 54 12C59 12 64 13.5 68 16Z" fill="#f2dfb3"/>
-          <circle cx="67" cy="34" r="5.5" fill="#c9b6e4"/>
-          <path d="M35 51C39 55 44 55 48 51" stroke="#3b2f45" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M47 55C51 59 56 59 60 55" stroke="#3b2f45" stroke-width="3.6" stroke-linecap="round"/>
-          <path d="M42 66C47 71 54 71 59 66" stroke="#3b2f45" stroke-width="3.6" stroke-linecap="round"/>
+          <!-- نجمة خماسية دائرية الحواف -->
+          <path d="M50 8 L61.5 34.5 L90 37.5 L68.5 56.5 L75 85 L50 70 L25 85 L31.5 56.5 L10 37.5 L38.5 34.5 Z"
+                fill="#f2dfb3" stroke="#f2dfb3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+          <!-- لمعة لافندر صغيرة -->
+          <circle cx="80" cy="20" r="4.5" fill="#c9b6e4"/>
+          <circle cx="20" cy="22" r="2.8" fill="#c9b6e4" opacity="0.8"/>
+          <!-- خدود ناعمة -->
+          <ellipse cx="36" cy="57" rx="4.2" ry="2.6" fill="#c9b6e4" opacity="0.65"/>
+          <ellipse cx="64" cy="57" rx="4.2" ry="2.6" fill="#c9b6e4" opacity="0.65"/>
+          <!-- عيون دافئة ولامعة -->
+          <circle cx="40" cy="49" r="4.2" fill="#3b2f45"/>
+          <circle cx="41.4" cy="47.6" r="1.4" fill="#ffffff"/>
+          <circle cx="60" cy="49" r="4.2" fill="#3b2f45"/>
+          <circle cx="61.4" cy="47.6" r="1.4" fill="#ffffff"/>
+          <!-- ابتسامة صغيرة هادئة -->
+          <path d="M44 58 C47 62.5 53 62.5 56 58" stroke="#3b2f45" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
       `;
     }
-    document.getElementById('heroMoon').innerHTML = moonSvg(76);
+    document.getElementById('heroStar').innerHTML = starSvg(88);
 
     ['stress', 'mood', 'sleep', 'energy', 'pressure'].forEach((k) => {
       const inp = document.getElementById(`s-${k}`);
@@ -400,13 +413,94 @@
       });
     });
 
-    function speak(text) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ar-JO';
-      u.rate = 0.98;
-      window.speechSynthesis.speak(u);
+    // نظام الصوت السحابي الموحّد مع احتياطي المتصفح
+    let currentAudioEl = null;
+
+    function stopSpeech() {
+      if (currentAudioEl) {
+        currentAudioEl.pause();
+        currentAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function pcm16ToWavBlob(pcmBytes, sampleRate = 24000, numChannels = 1) {
+      const bitsPerSample = 16;
+      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+      const blockAlign = numChannels * (bitsPerSample / 8);
+      const buffer = new ArrayBuffer(44 + pcmBytes.length);
+      const view = new DataView(buffer);
+
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmBytes.length, true);
+      new Uint8Array(buffer, 44).set(pcmBytes);
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function speak(text) {
+      const clean = (text || '').replace(/[*#_`~]/g, '').trim();
+      if (!clean) return;
+      stopSpeech();
+
+      try {
+        const res = await fetch('/.netlify/functions/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: clean }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.audioBase64) {
+            const mime = (data.mimeType || '').toLowerCase();
+            const bytes = base64ToUint8Array(data.audioBase64);
+
+            const blob = mime.includes('pcm') || mime.includes('l16')
+              ? pcm16ToWavBlob(bytes, 24000, 1)
+              : new Blob([bytes], { type: data.mimeType || 'audio/mpeg' });
+
+            const url = URL.createObjectURL(blob);
+            currentAudioEl = new Audio(url);
+            currentAudioEl.onended = () => URL.revokeObjectURL(url);
+            await currentAudioEl.play();
+            return;
+          }
+        }
+      } catch {
+        // يسقط للخيار الاحتياطي بالأسفل
+      }
+
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'ar-SA';
+        u.rate = 0.96;
+        window.speechSynthesis.speak(u);
+      }
     }
 
     function addMsg(role, text) {
@@ -434,7 +528,7 @@
       if (role === 'bot') {
         const av = document.createElement('div');
         av.className = 'msg-avatar';
-        av.innerHTML = moonSvg(24);
+        av.innerHTML = starSvg(26);
         row.appendChild(av);
       }
 
@@ -444,7 +538,7 @@
     }
 
     function buildPrompt() {
-      return `أنت "رواق"، رفيق هلالي هادئ لتمريض الصحة النفسية.
+      return `أنت "رواق"، رفيق هادئ ولطيف لتمريض الصحة النفسية.
 حالة المستخدم المحفوظة: توتر ${state.stress}/10، مزاج ${state.mood}/10، نوم ${state.sleep}/10، طاقة ${state.energy}/10، ضغط ${state.pressure}/10، المحور: ${state.focus}.
 قواعد الرد الصارمة:
 - اجعل ردك قصيراً وخفيفاً (1 إلى 3 جمل قصيرة فقط، وبنفس طول رسالة المستخدم أو أقصر).
@@ -484,7 +578,7 @@
     document.getElementById('startBtn').addEventListener('click', startChat);
     document.getElementById('newChatBtn').addEventListener('click', startChat);
     document.getElementById('editCheckinBtn').addEventListener('click', () => {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       document.getElementById('chatScreen').style.display = 'none';
       document.getElementById('checkinScreen').style.display = 'flex';
     });
@@ -498,9 +592,9 @@
 
     document.getElementById('voiceModeSelect').addEventListener('change', (e) => {
       replyMode = e.target.value;
-      if (replyMode !== 'voice') window.speechSynthesis?.cancel();
+      if (replyMode !== 'voice') stopSpeech();
     });
-    document.getElementById('testVoiceBtn').addEventListener('click', () => speak('أهلاً، أنا رواق. خذ راحتك.'));
+    document.getElementById('testVoiceBtn').addEventListener('click', () => speak('أهلاً، أنا رواق. خذ راحتك واحكيلي.'));
 
     document.getElementById('chatForm').addEventListener('submit', (e) => {
       e.preventDefault();
