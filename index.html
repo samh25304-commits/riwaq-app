@@ -3,352 +3,689 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رواق — المساعد النفسي التمريضي</title>
+  <title>رواق — تمريض الصحة النفسية</title>
   <style>
     :root {
-      --bg-page: #0f172a;
-      --bg-chat: #111827;
-      --bg-header: #1e293b;
-      --accent: #0ea5e9;
-      --accent-soft: rgba(14, 165, 233, 0.16);
-      --bot-bubble: #1f2937;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
-      --input-bg: #1e293b;
+      --bg: #0b141a;
+      --panel: #111b21;
+      --card: #18262f;
+      --bot-bubble: #202c33;
+      --user-bubble: #005c4b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --text: #e9edef;
+      --muted: #93a6b1;
+      --border: rgba(255, 255, 255, 0.09);
+      --danger: #fb7185;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #152834 0%, var(--bg) 68%);
+      color: var(--text);
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 12px;
     }
-
-    .chat-shell {
+    .app {
       width: 100%;
-      max-width: 520px;
-      height: 88vh;
-      max-height: 780px;
-      background: var(--bg-chat);
-      border: 1px solid var(--border);
-      border-radius: 22px;
+      max-width: 540px;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      background: var(--panel);
+      border-inline: 1px solid var(--border);
     }
 
-    .chat-header {
-      background: var(--bg-header);
-      padding: 14px 16px;
+    /* Header */
+    header {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      background: #15232b;
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-
-    .avatar {
-      width: 42px;
-      height: 42px;
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-ring {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: var(--accent-soft);
-      border: 1.5px solid var(--accent);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(253, 230, 138, 0.18));
+      border: 1.5px solid rgba(253, 230, 138, 0.55);
       display: grid;
       place-items: center;
-      font-weight: 700;
-      color: var(--accent);
       flex-shrink: 0;
     }
+    .brand h1 { margin: 0; font-size: 1rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .pill-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
 
-    .header-info {
+    /* Waiting / Check-in Screen */
+    .waiting-screen {
+      flex: 1;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 13px;
+      overflow-y: auto;
     }
+    .waiting-hero {
+      background: linear-gradient(160deg, #1b2f3b 0%, #132028 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    .hero-avatar {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(253, 230, 138, 0.25), rgba(56, 189, 248, 0.14));
+      border: 2px solid rgba(253, 230, 138, 0.65);
+      display: grid;
+      place-items: center;
+      animation: floatMoon 3.6s ease-in-out infinite;
+    }
+    @keyframes floatMoon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .waiting-hero h2 { margin: 0 0 5px; font-size: 1.08rem; }
+    .waiting-hero p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 
-    .header-title {
-      font-size: 15px;
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+    .q-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      flex-shrink: 0;
+    }
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+    .num-btn {
+      height: 33px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bot-bubble);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .num-btn.active {
+      background: var(--accent);
+      color: #06131a;
+      border-color: var(--accent);
       font-weight: 700;
-      line-height: 1.2;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      background: var(--bot-bubble);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .primary-btn {
+      background: var(--accent);
+      color: #06131a;
+      border: 0;
+      border-radius: 15px;
+      padding: 13px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .header-status {
-      font-size: 12px;
-      color: var(--text-muted);
+    /* Chat Screen (WhatsApp / IG DM feel) */
+    .chat-screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #131f27;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--bot-bubble);
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #06131a;
+      font-weight: 700;
     }
 
     .messages {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 14px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      background-image: radial-gradient(var(--border) 1px, transparent 1px);
-      background-size: 18px 18px;
+      gap: 10px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.05), transparent 40%),
+        var(--bg);
     }
-
     .msg-row {
       display: flex;
-      flex-direction: column;
-      max-width: 82%;
+      align-items: flex-end;
+      gap: 8px;
     }
-
-    .msg-row.user {
-      align-self: flex-end;
+    .msg-row.user { justify-content: flex-end; }
+    .msg-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-
-    .msg-row.bot {
-      align-self: flex-start;
-    }
-
+    .bubble-wrap { max-width: 80%; display: flex; flex-direction: column; gap: 3px; }
     .bubble {
-      padding: 10px 14px;
-      font-size: 14.5px;
-      line-height: 1.55;
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 0.91rem;
+      line-height: 1.58;
       white-space: pre-wrap;
       word-break: break-word;
-      position: relative;
     }
-
     .msg-row.bot .bubble {
       background: var(--bot-bubble);
-      color: var(--text-main);
-      border-radius: 18px 18px 18px 5px;
-      border: 1px solid var(--border);
+      border-bottom-right-radius: 5px;
     }
-
     .msg-row.user .bubble {
-      background: var(--accent);
-      color: #ffffff;
-      border-radius: 18px 18px 5px 18px;
+      background: var(--user-bubble);
+      border-bottom-left-radius: 5px;
     }
-
-    .msg-row.grouped.bot .bubble { border-top-left-radius: 6px; }
-    .msg-row.grouped.user .bubble { border-top-right-radius: 6px; }
-    .msg-row.grouped { margin-top: -3px; }
-
     .meta {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      padding: 0 4px;
+      gap: 8px;
+      font-size: 0.69rem;
+      color: var(--muted);
+      padding-inline: 4px;
     }
-
     .msg-row.user .meta { justify-content: flex-end; }
-
-    .typing {
-      display: none;
-      align-self: flex-start;
-      background: var(--bot-bubble);
-      border: 1px solid var(--border);
-      border-radius: 18px 18px 18px 5px;
-      padding: 10px 14px;
-      gap: 5px;
-      margin-bottom: 6px;
-    }
-
-    .typing.active { display: inline-flex; }
-
-    .typing span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      animation: bounce 1.2s infinite ease-in-out;
-    }
-    .typing span:nth-child(2) { animation-delay: 0.15s; }
-    .typing span:nth-child(3) { animation-delay: 0.3s; }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
-      40% { transform: translateY(-4px); opacity: 1; }
+    .speak-btn {
+      background: transparent;
+      border: 0;
+      color: var(--accent);
+      font-size: 0.72rem;
+      cursor: pointer;
+      padding: 0;
     }
 
     .composer {
       display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      padding: 10px 12px;
-      background: var(--bg-header);
+      align-items: center;
+      gap: 7px;
+      padding: 9px 11px;
+      background: #15232b;
       border-top: 1px solid var(--border);
     }
-
-    textarea {
+    .composer input {
       flex: 1;
-      resize: none;
+      background: var(--bot-bubble);
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text-main);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 10px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      line-height: 1.4;
-      max-height: 120px;
+      font-size: 0.91rem;
       outline: none;
     }
-
-    textarea:focus { border-color: var(--accent); }
-
-    button.send-btn {
+    .icon-btn {
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      border: none;
+      border: 1px solid var(--border);
+      background: var(--bot-bubble);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-btn.recording {
+      background: rgba(251, 113, 133, 0.2);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 0;
       background: var(--accent);
-      color: #fff;
+      color: #06131a;
       font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
-      display: grid;
-      place-items: center;
     }
-
-    button.send-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .hint {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0 12px 8px;
+      background: #15232b;
     }
   </style>
 </head>
 <body>
-  <div class="chat-shell">
-    <header class="chat-header">
-      <div class="avatar">ر</div>
-      <div class="header-info">
-        <div class="header-title">رواق</div>
-        <div class="header-status" id="statusText">متصل • دعم تمريض الصحة النفسية</div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="avatar-ring" id="headerAvatar"></div>
+        <div>
+          <h1>رواق</h1>
+          <p id="headerStatus">بانتظار التقييم الأولي • تمريض الصحة النفسية</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="editAnswersBtn" type="button" style="display:none;">تعديل الأجوبة</button>
       </div>
     </header>
 
-    <main class="messages" id="messages"></main>
+    <!-- قائمة الانتظار والأسئلة الخمسة -->
+    <section class="waiting-screen" id="waitingScreen">
+      <div class="waiting-hero">
+        <div class="hero-avatar" id="heroAvatar"></div>
+        <h2>أهلاً بك في رواق</h2>
+        <p>قائمة انتظار هادئة قبل الشات؛ جاوب على 5 أسئلة حتى أحفظ حالتك وأتعامل معك بناءً عليها.</p>
+        <div class="status-badge"><span class="dot"></span><span id="savedStateText">جاهز لبدء التقييم</span></div>
+      </div>
 
-    <div class="typing" id="typingIndicator" aria-label="يكتب الآن">
-      <span></span><span></span><span></span>
-    </div>
+      <div class="q-card">
+        <div class="q-head"><span>1. كيف يومك من 10؟</span><span class="q-badge" id="val-day">5/10</span></div>
+        <div class="scale-row" id="scale-day"></div>
+      </div>
 
-    <form class="composer" id="chatForm">
-      <textarea
-        id="promptInput"
-        rows="1"
-        placeholder="اكتب رسالتك هنا..."
-        required
-      ></textarea>
-      <button class="send-btn" id="sendBtn" type="submit" title="إرسال">➤</button>
-    </form>
+      <div class="q-card">
+        <div class="q-head"><span>2. كم مستوى توترك الآن من 10؟</span><span class="q-badge" id="val-stress">5/10</span></div>
+        <div class="scale-row" id="scale-stress"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-head"><span>3. كيف جودة نومك آخر ليلة من 10؟</span><span class="q-badge" id="val-sleep">6/10</span></div>
+        <div class="scale-row" id="scale-sleep"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-head"><span>4. كم طاقتك اليوم من 10؟</span><span class="q-badge" id="val-energy">5/10</span></div>
+        <div class="scale-row" id="scale-energy"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-head"><span>5. ما أكثر شيء يثقل عليك اليوم؟</span></div>
+        <div class="chips" id="focusChips">
+          <button class="chip active" type="button">ضغط الدراسة والتدريب</button>
+          <button class="chip" type="button">قلق وأفكار متكررة</button>
+          <button class="chip" type="button">إرهاق واستنزاف نفسي</button>
+          <button class="chip" type="button">أرق واضطراب نوم</button>
+          <button class="chip" type="button">موقف مع مريض أو زميل</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="enterChatBtn" type="button">حفظ الأجوبة والدخول للشات</button>
+    </section>
+
+    <!-- شاشة الشات -->
+    <section class="chat-screen" id="chatScreen">
+      <div class="mode-bar">
+        <span id="contextPill">محفوظة: يوم 5/10 • توتر 5/10</span>
+        <div class="seg" role="group" aria-label="وضع رد البوت">
+          <button type="button" id="modeTextBtn" class="active">كتابة</button>
+          <button type="button" id="modeVoiceBtn">فويس + كتابة</button>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <form class="composer" id="chatForm">
+        <button class="icon-btn" id="micBtn" type="button" title="تسجيل فويس">🎙️</button>
+        <input id="chatInput" type="text" placeholder="اكتب رسالتك أو سجّل فويس..." autocomplete="off" />
+        <button class="send-btn" type="submit">➤</button>
+      </form>
+      <div class="hint" id="voiceHint">اضغط 🎙️ للتحدث وتحويل صوتك لنص، واختر فوق إذا بدك رواق يرد بصوت.</div>
+    </section>
   </div>
 
   <script>
-    const SYSTEM_PROMPT =
-      "أنت مساعد تعليمي وداعم ضمن مشروع رواق لتمريض الصحة النفسية. أجب بلغة عربية واضحة ومختصرة ومهنية، ولا تكرر نفس الرد.";
+    const STORAGE_KEY = 'riwaq_checkin_v1';
+    const defaultAnswers = { day: 5, stress: 5, sleep: 6, energy: 5, focus: 'ضغط الدراسة والتدريب' };
 
-    const messagesEl = document.getElementById("messages");
-    const typingEl = document.getElementById("typingIndicator");
-    const statusEl = document.getElementById("statusText");
-    const formEl = document.getElementById("chatForm");
-    const inputEl = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-
-    const history = [];
-    let lastRole = null;
-    let isSending = false;
-
-    function formatTime() {
-      return new Date().toLocaleTimeString("ar-JO", {
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    }
-
-    function appendMessage(role, text, statusMark = "") {
-      const row = document.createElement("div");
-      row.className = `msg-row ${role}${lastRole === role ? " grouped" : ""}`;
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.textContent = text;
-
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.textContent = role === "user" ? `${formatTime()} ${statusMark}` : formatTime();
-
-      row.append(bubble, meta);
-      messagesEl.appendChild(row);
-      lastRole = role;
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-      return meta;
-    }
-
-    appendMessage("bot", "أهلاً بك في رواق. كيف يمكنني مساعدتك اليوم في موضوعات تمريض الصحة النفسية؟");
-
-    inputEl.addEventListener("input", () => {
-      inputEl.style.height = "auto";
-      inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
-    });
-
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        formEl.requestSubmit();
+    function loadAnswers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultAnswers };
+        return { ...defaultAnswers, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultAnswers };
       }
-    });
+    }
 
-    formEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = inputEl.value.trim();
-      if (!text || isSending) return;
+    let answers = loadAnswers();
+    let replyMode = 'text'; // 'text' | 'voice'
+    const history = [];
 
-      isSending = true;
-      sendBtn.disabled = true;
-      inputEl.value = "";
-      inputEl.style.height = "auto";
+    function moonAvatarSvg(size = 30) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M45 9.5C31.5 11.4 22 22.7 22 36.2C22 44.9 26.3 52.6 33 57.2C19.2 56.5 8.2 45 8.2 31C8.2 16.5 20 4.8 34.5 4.8C38.3 4.8 41.9 5.6 45 9.5Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="20.2" cy="27.5" r="2.3" fill="#0f172a"/>
+          <circle cx="28.4" cy="29.6" r="2.3" fill="#0f172a"/>
+          <path d="M21 36C23.7 38.8 27.2 39 30 37" stroke="#0f172a" stroke-width="2.3" stroke-linecap="round"/>
+          <circle cx="17.2" cy="32.8" r="2.5" fill="#fb7185" fill-opacity="0.48"/>
+          <circle cx="32.4" cy="34.8" r="2.5" fill="#fb7185" fill-opacity="0.48"/>
+        </svg>
+      `;
+    }
 
-      const userMeta = appendMessage("user", text, "✓");
-      history.push({ role: "user", content: text });
+    document.getElementById('headerAvatar').innerHTML = moonAvatarSvg(30);
+    document.getElementById('heroAvatar').innerHTML = moonAvatarSvg(60);
 
-      typingEl.classList.add("active");
-      statusEl.textContent = "يكتب الآن...";
+    function syncCheckinUI() {
+      ['day', 'stress', 'sleep', 'energy'].forEach((key) => {
+        const container = document.getElementById(`scale-${key}`);
+        document.getElementById(`val-${key}`).textContent = `${answers[key]}/10`;
+        container.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-btn' + (i === answers[key] ? ' active' : '');
+          btn.textContent = i;
+          btn.addEventListener('click', () => {
+            answers[key] = i;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+            syncCheckinUI();
+          });
+          container.appendChild(btn);
+        }
+      });
+
+      document.querySelectorAll('#focusChips .chip').forEach((chip) => {
+        const active = chip.textContent.trim() === answers.focus;
+        chip.classList.toggle('active', active);
+        chip.onclick = () => {
+          answers.focus = chip.textContent.trim();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+          syncCheckinUI();
+        };
+      });
+
+      document.getElementById('savedStateText').textContent =
+        `آخر حفظ: يوم ${answers.day}/10 • توتر ${answers.stress}/10`;
+      document.getElementById('contextPill').textContent =
+        `محفوظة: يوم ${answers.day}/10 • توتر ${answers.stress}/10 • ${answers.focus}`;
+    }
+    syncCheckinUI();
+
+    function timeNow() {
+      return new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ar-SA';
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function appendMessage(role, text) {
+      const messagesEl = document.getElementById('messages');
+      const row = document.createElement('div');
+      row.className = `msg-row ${role}`;
+
+      if (role === 'bot') {
+        const av = document.createElement('div');
+        av.className = 'msg-avatar';
+        av.innerHTML = moonAvatarSvg(22);
+        row.appendChild(av);
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = role === 'user' ? `${timeNow()} ✓✓` : timeNow();
+      meta.appendChild(timeSpan);
+
+      if (role === 'bot') {
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'speak-btn';
+        speakBtn.textContent = '🔊 استمع';
+        speakBtn.addEventListener('click', () => speakText(bubble.textContent));
+        meta.appendChild(speakBtn);
+      }
+
+      wrap.appendChild(meta);
+      row.appendChild(wrap);
+      messagesEl.appendChild(row);
       messagesEl.scrollTop = messagesEl.scrollHeight;
+      return bubble;
+    }
+
+    function buildSystemPrompt() {
+      return `أنت "رواق"، رفيق هلالي لطيف وهادئ لدعم طلاب وممارسي تمريض الصحة النفسية.
+إجابات المستخدم المحفوظة من التقييم الأولي:
+- تقييم اليوم: ${answers.day}/10
+- التوتر: ${answers.stress}/10
+- جودة النوم: ${answers.sleep}/10
+- الطاقة: ${answers.energy}/10
+- المحور الأثقل: ${answers.focus}
+تعامل معه بناءً على هذه الأرقام بوضوح وهدوء واختصار، دون محاضرات مطولة.`;
+    }
+
+    async function sendMessage(text, { silentUserBubble = false } = {}) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+
+      history.push({ role: 'user', content: clean });
+      if (!silentUserBubble) appendMessage('user', clean);
+
+      const botBubble = appendMessage('bot', 'رواق يكتب...');
 
       try {
-        const res = await fetch("/.netlify/functions/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            messages: history.slice(-12),
-            systemPrompt: SYSTEM_PROMPT,
-          }),
+        const res = await fetch('/.netlify/functions/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history, systemPrompt: buildSystemPrompt() })
         });
-
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || "تعذر الحصول على رد");
-        }
-
-        const reply = (data.reply || "").trim() || "لم أتمكن من صياغة رد الآن.";
-        userMeta.textContent = `${formatTime()} ✓✓`;
-        appendMessage("bot", reply);
-        history.push({ role: "assistant", content: reply });
-      } catch (err) {
-        appendMessage("bot", `حدث خطأ أثناء الاتصال: ${err.message}`);
-      } finally {
-        typingEl.classList.remove("active");
-        statusEl.textContent = "متصل • دعم تمريض الصحة النفسية";
-        isSending = false;
-        sendBtn.disabled = false;
-        inputEl.focus();
+        const reply = data.reply || data.error || 'تعذر الحصول على رد.';
+        botBubble.textContent = reply;
+        history.push({ role: 'assistant', content: reply });
+        if (replyMode === 'voice' && data.reply) speakText(reply);
+      } catch {
+        botBubble.textContent = 'حدث خطأ في الاتصال بالخادم.';
       }
+    }
+
+    const waitingScreen = document.getElementById('waitingScreen');
+    const chatScreen = document.getElementById('chatScreen');
+    const editAnswersBtn = document.getElementById('editAnswersBtn');
+
+    function openChatWithSavedAnswers(isFreshStart) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+      syncCheckinUI();
+      waitingScreen.style.display = 'none';
+      chatScreen.style.display = 'flex';
+      editAnswersBtn.style.display = 'inline-block';
+      document.getElementById('headerStatus').textContent = 'متصل • رفيقك الهلالي للصحة النفسية';
+
+      if (isFreshStart || history.length === 0) {
+        document.getElementById('messages').innerHTML = '';
+        history.length = 0;
+        const summary = `تقييمي المحفوظ: اليوم ${answers.day}/10، التوتر ${answers.stress}/10، النوم ${answers.sleep}/10، الطاقة ${answers.energy}/10، وأكثر ما يثقل عليّ: ${answers.focus}.`;
+        sendMessage(summary, { silentUserBubble: false });
+      }
+    }
+
+    document.getElementById('enterChatBtn').addEventListener('click', () => openChatWithSavedAnswers(true));
+
+    editAnswersBtn.addEventListener('click', () => {
+      window.speechSynthesis?.cancel();
+      chatScreen.style.display = 'none';
+      waitingScreen.style.display = 'flex';
+      editAnswersBtn.style.display = 'none';
+      document.getElementById('headerStatus').textContent = 'تعديل التقييم الأولي';
+    });
+
+    const modeTextBtn = document.getElementById('modeTextBtn');
+    const modeVoiceBtn = document.getElementById('modeVoiceBtn');
+    modeTextBtn.addEventListener('click', () => {
+      replyMode = 'text';
+      modeTextBtn.classList.add('active');
+      modeVoiceBtn.classList.remove('active');
+      window.speechSynthesis?.cancel();
+    });
+    modeVoiceBtn.addEventListener('click', () => {
+      replyMode = 'voice';
+      modeVoiceBtn.classList.add('active');
+      modeTextBtn.classList.remove('active');
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendMessage(val);
+    });
+
+    // Voice recording (Speech-to-Text)
+    const micBtn = document.getElementById('micBtn');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ar-SA';
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        document.getElementById('voiceHint').textContent = 'جاري الاستماع... تحدث الآن ثم اضغط إرسال.';
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0]?.[0]?.transcript || '';
+        const input = document.getElementById('chatInput');
+        input.value = (input.value + ' ' + transcript).trim();
+      };
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        document.getElementById('voiceHint').textContent = 'تم تحويل الفويس لنص — راجعه أو اضغط ➤ للإرسال.';
+      };
+      recognition.onerror = () => {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        document.getElementById('voiceHint').textContent = 'تعذر تسجيل الصوت؛ تأكد من صلاحية المايك أو اكتب نصاً.';
+      };
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) {
+        document.getElementById('voiceHint').textContent = 'متصفحك لا يدعم تسجيل الفويس المباشر؛ يمكنك الكتابة مباشرة.';
+        return;
+      }
+      if (isRecording) recognition.stop();
+      else recognition.start();
     });
   </script>
 </body>
