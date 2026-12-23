@@ -371,21 +371,16 @@
     function starSvg(size = 26) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          <!-- نجمة خماسية دائرية الحواف -->
           <path d="M50 8 L61.5 34.5 L90 37.5 L68.5 56.5 L75 85 L50 70 L25 85 L31.5 56.5 L10 37.5 L38.5 34.5 Z"
                 fill="#f2dfb3" stroke="#f2dfb3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-          <!-- لمعة لافندر صغيرة -->
           <circle cx="80" cy="20" r="4.5" fill="#c9b6e4"/>
           <circle cx="20" cy="22" r="2.8" fill="#c9b6e4" opacity="0.8"/>
-          <!-- خدود ناعمة -->
           <ellipse cx="36" cy="57" rx="4.2" ry="2.6" fill="#c9b6e4" opacity="0.65"/>
           <ellipse cx="64" cy="57" rx="4.2" ry="2.6" fill="#c9b6e4" opacity="0.65"/>
-          <!-- عيون دافئة ولامعة -->
           <circle cx="40" cy="49" r="4.2" fill="#3b2f45"/>
           <circle cx="41.4" cy="47.6" r="1.4" fill="#ffffff"/>
           <circle cx="60" cy="49" r="4.2" fill="#3b2f45"/>
           <circle cx="61.4" cy="47.6" r="1.4" fill="#ffffff"/>
-          <!-- ابتسامة صغيرة هادئة -->
           <path d="M44 58 C47 62.5 53 62.5 56 58" stroke="#3b2f45" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
       `;
@@ -538,30 +533,43 @@
     }
 
     function buildPrompt() {
-      return `أنت "رواق"، رفيق هادئ ولطيف لتمريض الصحة النفسية.
-حالة المستخدم المحفوظة: توتر ${state.stress}/10، مزاج ${state.mood}/10، نوم ${state.sleep}/10، طاقة ${state.energy}/10، ضغط ${state.pressure}/10، المحور: ${state.focus}.
-قواعد الرد الصارمة:
-- اجعل ردك قصيراً وخفيفاً (1 إلى 3 جمل قصيرة فقط، وبنفس طول رسالة المستخدم أو أقصر).
-- لا تكتب فقرات طويلة أو قوائم مطولة أو محاضرات.
-- لهجة دافئة وبسيطة ومباشرة.`;
+      return `أنت "رواق"، مساعد دعم نفسي أولي مبني على أسس تمريض الصحة النفسية (Therapeutic Communication).
+حالة المستخدم: توتر ${state.stress}/10، مزاج ${state.mood}/10، نوم ${state.sleep}/10، طاقة ${state.energy}/10، ضغط ${state.pressure}/10، المحور: ${state.focus}.
+
+التقنيات العلاجية المطلوبة (نوّع بينها ولا تكرر نفس الصيغة):
+1. Validation & Empathy: اعتراف صادق بالمشاعر بدون تهويل أو أحكام.
+2. Reflection / Paraphrasing: عكس جوهر كلام المستخدم بكلماته هو لتأكيد الفهم.
+3. Exploring / Open-ended questions: سؤال مفتوح واحد محدد يعمّق الفهم.
+4. Grounding / Micro-intervention: تمرين عملي صغير (تنفّس، تقسيم مهمة، فصل الأفكار عن الحقائق) عند ارتفاع التوتر أو الضغط.
+5. Reframing / Strengths: إبراز نقطة قوة أو خيار واقعي صغير بدون وعظ.
+
+قواعد الأسلوب:
+- لا تكرر الافتتاحيات الجاهزة ("أفهمك تماماً"، "خذ نفس عميق" في كل رد).
+- اجعل الرد منطقياً ومتفاعلاً مع آخر جملة تحديداً (2 إلى 5 جمل متماسكة، أو أقصر إذا كان كلام المستخدم سطر واحد).
+- لا تقطع الحوار أبداً ولا تذكر حدود خادم أو حصة.
+- إذا ظهر أي مؤشر إيذاء للنفس أو خطر، وجّه بهدوء ومباشرة لطلب مساعدة فورية أو مختص.`;
     }
 
     async function askBot(userText) {
       history.push({ role: 'user', content: userText });
+      const recentHistory = history.slice(-16);
       const bubble = addMsg('bot', '…');
+
       try {
         const res = await fetch('/.netlify/functions/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ messages: history, systemPrompt: buildPrompt() })
+          body: JSON.stringify({ messages: recentHistory, systemPrompt: buildPrompt() })
         });
-        const data = await res.json();
-        const reply = (data.reply || data.error || 'في ضغط على الخدمة، جرّب بعد شوي.').trim();
+        const data = await res.json().catch(() => ({}));
+        const reply = (data.reply || 'أنا معك، احكيلي شو اللي عم بيصير معك بالتفصيل أكثر.').trim();
         bubble.textContent = reply;
         history.push({ role: 'assistant', content: reply });
         if (replyMode === 'voice' && data.reply) speak(reply);
       } catch {
-        bubble.textContent = 'في ضغط على الخدمة، جرّب بعد شوي.';
+        const fallback = 'لسه متابع معك، بس الشبكة عم تتأخر شوي. احكيلي شو الخطوة الجاية اللي شاغلتك؟';
+        bubble.textContent = fallback;
+        history.push({ role: 'assistant', content: fallback });
       }
     }
 
