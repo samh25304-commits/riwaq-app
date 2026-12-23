@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رواق — المساعد النفسي التمريضي</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-chat: #111827;
+      --bg-header: #1e293b;
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.16);
+      --bot-bubble: #1f2937;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --input-bg: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+
+    .chat-shell {
+      width: 100%;
+      max-width: 520px;
+      height: 88vh;
+      max-height: 780px;
+      background: var(--bg-chat);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .chat-header {
+      background: var(--bg-header);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-status {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+    }
+
+    .msg-row.bot {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 10px 14px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .msg-row.bot .bubble {
+      background: var(--bot-bubble);
+      color: var(--text-main);
+      border-radius: 18px 18px 18px 5px;
+      border: 1px solid var(--border);
+    }
+
+    .msg-row.user .bubble {
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 18px 18px 5px 18px;
+    }
+
+    .msg-row.grouped.bot .bubble { border-top-left-radius: 6px; }
+    .msg-row.grouped.user .bubble { border-top-right-radius: 6px; }
+    .msg-row.grouped { margin-top: -3px; }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+
+    .msg-row.user .meta { justify-content: flex-end; }
+
+    .typing {
+      display: none;
+      align-self: flex-start;
+      background: var(--bot-bubble);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 18px 5px;
+      padding: 10px 14px;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .typing.active { display: inline-flex; }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+      max-height: 120px;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    button.send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    button.send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-shell">
+    <header class="chat-header">
+      <div class="avatar">ر</div>
+      <div class="header-info">
+        <div class="header-title">رواق</div>
+        <div class="header-status" id="statusText">متصل • دعم تمريض الصحة النفسية</div>
+      </div>
+    </header>
+
+    <main class="messages" id="messages"></main>
+
+    <div class="typing" id="typingIndicator" aria-label="يكتب الآن">
+      <span></span><span></span><span></span>
+    </div>
+
+    <form class="composer" id="chatForm">
+      <textarea
+        id="promptInput"
+        rows="1"
+        placeholder="اكتب رسالتك هنا..."
+        required
+      ></textarea>
+      <button class="send-btn" id="sendBtn" type="submit" title="إرسال">➤</button>
+    </form>
+  </div>
+
+  <script>
+    const SYSTEM_PROMPT =
+      "أنت مساعد تعليمي وداعم ضمن مشروع رواق لتمريض الصحة النفسية. أجب بلغة عربية واضحة ومختصرة ومهنية، ولا تكرر نفس الرد.";
+
+    const messagesEl = document.getElementById("messages");
+    const typingEl = document.getElementById("typingIndicator");
+    const statusEl = document.getElementById("statusText");
+    const formEl = document.getElementById("chatForm");
+    const inputEl = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const history = [];
+    let lastRole = null;
+    let isSending = false;
+
+    function formatTime() {
+      return new Date().toLocaleTimeString("ar-JO", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    function appendMessage(role, text, statusMark = "") {
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}${lastRole === role ? " grouped" : ""}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = role === "user" ? `${formatTime()} ${statusMark}` : formatTime();
+
+      row.append(bubble, meta);
+      messagesEl.appendChild(row);
+      lastRole = role;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return meta;
+    }
+
+    appendMessage("bot", "أهلاً بك في رواق. كيف يمكنني مساعدتك اليوم في موضوعات تمريض الصحة النفسية؟");
+
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text || isSending) return;
+
+      isSending = true;
+      sendBtn.disabled = true;
+      inputEl.value = "";
+      inputEl.style.height = "auto";
+
+      const userMeta = appendMessage("user", text, "✓");
+      history.push({ role: "user", content: text });
+
+      typingEl.classList.add("active");
+      statusEl.textContent = "يكتب الآن...";
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      try {
+        const res = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: history.slice(-12),
+            systemPrompt: SYSTEM_PROMPT,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "تعذر الحصول على رد");
+        }
+
+        const reply = (data.reply || "").trim() || "لم أتمكن من صياغة رد الآن.";
+        userMeta.textContent = `${formatTime()} ✓✓`;
+        appendMessage("bot", reply);
+        history.push({ role: "assistant", content: reply });
+      } catch (err) {
+        appendMessage("bot", `حدث خطأ أثناء الاتصال: ${err.message}`);
+      } finally {
+        typingEl.classList.remove("active");
+        statusEl.textContent = "متصل • دعم تمريض الصحة النفسية";
+        isSending = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    });
+  </script>
+</body>
+</html>
